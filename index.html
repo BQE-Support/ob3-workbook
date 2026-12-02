@@ -86,13 +86,18 @@ footer{color:var(--mute);font-size:11px;margin:8px 0 24px}
     <div class="sub" id="noagents" style="margin-top:8px"></div>
   </div>
 
+  <div class="card"><h2>ES tickets filed</h2>
+    <table><thead><tr><th>Company</th><th>Zendesk ticket</th><th>ES ticket</th><th>Filed by</th></tr></thead><tbody id="esrows"></tbody></table>
+    <div class="sub" id="noes" style="margin-top:8px"></div>
+  </div>
+
   <div class="card"><h2>Companies</h2>
     <div class="filters" id="filters"></div>
     <div id="list"></div>
   </div>
 
   <div class="card" id="unm" style="display:none"><h2>OB3 tickets not matched to a company</h2><div id="unmList" class="sub"></div></div>
-  <footer>Contacted means Gusto's OB3 email reached support@bqe.com as a Zendesk ticket for that company. Replied means someone at the company wrote on the ticket (Gusto and BQE agents do not count). ES filed means an ES ticket exists for it. Agents are everyone at BQE who commented on, or was assigned to, the company's tickets. Companies are the active payroll customers in Zendesk. Checked from Zendesk by a scheduled job: every 5 minutes through Dec 3, then hourly until Dec 31. v2.2</footer>
+  <footer>Contacted means Gusto's OB3 email reached support@bqe.com as a Zendesk ticket for that company. Replied means someone at the company wrote on the ticket (Gusto and BQE agents do not count). ES filed means an ES ticket exists for it. Agents are everyone at BQE who commented on, or was assigned to, the company's tickets. Companies are the active payroll customers in Zendesk. Checked from Zendesk by a scheduled job: every 5 minutes through Dec 6, then hourly until Dec 31. v2.3</footer>
 </div>
 <script>
 (function(){
@@ -125,12 +130,17 @@ function render(){
   $('agents').innerHTML=D.agents.map(function(a){
     return '<tr><td>'+esc(a.name)+'</td><td class="num">'+a.companies+'</td><td class="num">'+a.tickets+'</td><td class="num">'+a.replies+'</td><td class="num">'+a.notes+'</td><td class="num">'+a.es_filed+'</td></tr>'}).join('');
   $('noagents').textContent=D.agents.length?'':'No agent has worked on an OB3 ticket yet.';
+  var esr=[];
+  D.companies.forEach(function(c){c.list.forEach(function(t){if(t.jira)esr.push({co:c.company,id:t.id,jira:t.jira,by:t.es_by})})});
+  (D.unmatched_tickets||[]).forEach(function(u){if(u.jira)esr.push({co:'Not matched to a company',id:u.id,jira:u.jira,by:u.es_by})});
+  $('esrows').innerHTML=esr.map(function(r){return '<tr><td>'+esc(r.co)+'</td><td><a href="https://bqe.zendesk.com/agent/tickets/'+r.id+'" target="_blank" rel="noopener">ticket '+r.id+'</a></td><td><a href="https://bqetrack.atlassian.net/browse/'+esc(r.jira)+'" target="_blank" rel="noopener">'+esc(r.jira)+'</a></td><td>'+esc(r.by||'')+'</td></tr>'}).join('');
+  $('noes').textContent=esr.length?'':'No ES ticket has been filed yet.';
   renderFilters();renderList();
   var um=D.unmatched_tickets||[];
   $('unm').style.display=um.length?'block':'none';
   $('unmList').innerHTML=um.map(function(u){return '<div><a href="https://bqe.zendesk.com/agent/tickets/'+u.id+'" target="_blank" rel="noopener">ticket '+u.id+'</a> '+fdt(u.created)+' '+esc(u.subject||'')+'</div>'}).join('');
   var age=(Date.now()-new Date(c.last_poll||0))/60000;
-  $('snap').innerHTML='<span class="dot '+(c.last_error?'off':(age>(new Date()>=new Date('2026-12-04T08:00:00Z')?75:12)?'stale':''))+'"></span>Zendesk checked '+(c.last_poll?fdt(c.last_poll):'never')+(c.last_error?' (last check had an error)':'');
+  $('snap').innerHTML='<span class="dot '+(c.last_error?'off':(age>(new Date()>=new Date('2026-12-07T08:00:00Z')?75:12)?'stale':''))+'"></span>Zendesk checked '+(c.last_poll?fdt(c.last_poll):'never')+(c.last_error?' (last check had an error)':'');
 }
 function renderFilters(){
   var st=[['all','All'],['none','Not contacted'],['wait','Awaiting reply'],['replied','Replied'],['es','ES filed']];
@@ -167,7 +177,7 @@ function demo(){
   var ag=['Agent One','Agent Two','Agent Three','Agent Four','Agent Five'];
   var co=names.map(function(n,i){
     var contacted=i<17,replied=i<9,es=i===2||i===5||i===8,list=[];
-    if(contacted){var id=760000+i;list.push({id:id,created:'2026-12-04T16:'+(10+i)+':00Z',status:replied?'open':'new',category:replied?(i%3?'chose_workbook':'needs_help'):'new',replies:replied?1:0,last_customer:replied?'2026-12-05T18:0'+(i%9)+':00Z':null,jira:es?'ES-252'+(40+i):null,agents:replied?[ag[i%4],ag[(i+1)%5]]:[]})}
+    if(contacted){var id=760000+i;list.push({id:id,created:'2026-12-04T16:'+(10+i)+':00Z',status:replied?'open':'new',category:replied?(i%3?'chose_workbook':'needs_help'):'new',replies:replied?1:0,last_customer:replied?'2026-12-05T18:0'+(i%9)+':00Z':null,jira:es?'ES-252'+(40+i):null,es_by:es?ag[i%4]:null,agents:replied?[ag[i%4],ag[(i+1)%5]]:[]})}
     return {company:n+' Engineering Group',tickets:contacted?1:0,contacted_at:contacted?'2026-12-04T16:10:00Z':null,replied:replied,es:es?1:0,list:list}});
   var as=ag.map(function(n,i){return {name:n,companies:8-i,tickets:8-i,replies:12-i*2,notes:5-i,es_filed:i<3?1:0}});
   D={cfg:{choice_due:'2026-12-11',return_due:'2026-12-16',last_poll:new Date().toISOString(),last_error:null},progress:{companies_total:24,contacted:17,replied:9,es:3,es_tickets:3,awaiting:8,tickets:17,unmatched:0},companies:co,agents:as,unmatched_tickets:[]};
