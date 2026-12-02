@@ -92,7 +92,7 @@ footer{color:var(--mute);font-size:11px;margin:8px 0 24px}
   </div>
 
   <div class="card" id="unm" style="display:none"><h2>OB3 tickets not matched to a company</h2><div id="unmList" class="sub"></div></div>
-  <footer>Contacted means Gusto's OB3 email reached support@bqe.com as a Zendesk ticket for that company. Replied means someone at the company wrote on the ticket (Gusto and BQE agents do not count). ES filed means an ES ticket exists for it. Agents are everyone at BQE who commented on, or was assigned to, the company's tickets. Companies are the active payroll customers in Zendesk. Checked from Zendesk by a scheduled job every 5 minutes. v2.1</footer>
+  <footer>Contacted means Gusto's OB3 email reached support@bqe.com as a Zendesk ticket for that company. Replied means someone at the company wrote on the ticket (Gusto and BQE agents do not count). ES filed means an ES ticket exists for it. Agents are everyone at BQE who commented on, or was assigned to, the company's tickets. Companies are the active payroll customers in Zendesk. Checked from Zendesk by a scheduled job: every 5 minutes through Dec 3, then hourly until Dec 31. v2.2</footer>
 </div>
 <script>
 (function(){
@@ -130,7 +130,7 @@ function render(){
   $('unm').style.display=um.length?'block':'none';
   $('unmList').innerHTML=um.map(function(u){return '<div><a href="https://bqe.zendesk.com/agent/tickets/'+u.id+'" target="_blank" rel="noopener">ticket '+u.id+'</a> '+fdt(u.created)+' '+esc(u.subject||'')+'</div>'}).join('');
   var age=(Date.now()-new Date(c.last_poll||0))/60000;
-  $('snap').innerHTML='<span class="dot '+(c.last_error?'off':(age>12?'stale':''))+'"></span>Zendesk checked '+(c.last_poll?fdt(c.last_poll):'never')+(c.last_error?' (last check had an error)':'');
+  $('snap').innerHTML='<span class="dot '+(c.last_error?'off':(age>(new Date()>=new Date('2026-12-04T08:00:00Z')?75:12)?'stale':''))+'"></span>Zendesk checked '+(c.last_poll?fdt(c.last_poll):'never')+(c.last_error?' (last check had an error)':'');
 }
 function renderFilters(){
   var st=[['all','All'],['none','Not contacted'],['wait','Awaiting reply'],['replied','Replied'],['es','ES filed']];
