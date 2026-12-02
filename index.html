@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>OB3 Workbook Outreach</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#667085;--line:#e3e7ee;--track:#e8ecf2;--sent:#4f8ff7;--reply:#2e9e5b;--es:#8a5bd0;--warn:#c27a10;--none:#98a2b3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1a2029;--ink:#e6eaf0;--mute:#98a2b3;--line:#2a3340;--track:#2a3340;--sent:#6aa3ff;--reply:#43c07a;--es:#a98af0;--warn:#e0a040}}
+:root[data-theme="dark"]{--bg:#12161c;--card:#1a2029;--ink:#e6eaf0;--mute:#98a2b3;--line:#2a3340;--track:#2a3340;--sent:#6aa3ff;--reply:#43c07a;--es:#a98af0;--warn:#e0a040}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.top h1{font-size:20px;margin:0;flex:1 1 auto}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+.sub{color:var(--mute);font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--reply);margin-right:6px}
+.dot.stale{background:var(--warn)}.dot.off{background:var(--none)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.hero .pct{font-size:34px;font-weight:700;line-height:1}
+.hero .lbl{color:var(--mute);margin-left:8px}
+.bar{height:22px;background:var(--track);border-radius:11px;overflow:hidden;position:relative;margin:10px 0 6px}
+.bar i{position:absolute;left:0;top:0;bottom:0;display:block}
+.bar .s{background:var(--sent)}.bar .r{background:var(--reply)}.bar .e{background:var(--es)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:12px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .n{font-size:24px;font-weight:700}.kpi .t{color:var(--mute);font-size:12px}
+h2{font-size:15px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;table-layout:auto}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+th{color:var(--mute);font-weight:600;font-size:12px}
+td.num,th.num{text-align:right;white-space:nowrap}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
+.chip.ok{color:var(--reply);border-color:var(--reply)}.chip.sent{color:var(--sent);border-color:var(--sent)}.chip.no{color:var(--mute)}.chip.es{color:var(--es);border-color:var(--es)}.chip.help{color:var(--warn);border-color:var(--warn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.filters button.on{background:var(--ink);color:var(--bg)}
+input[type=search]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:180px;flex:1 1 180px}
+.co{border-bottom:1px solid var(--line);padding:8px 0}
+.co summary{cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.co summary .nm{flex:1 1 220px;font-weight:600}
+.co summary .who{color:var(--mute);font-size:12px}
+.tk{margin:6px 0 0 18px;font-size:13px}
+.tk div{display:flex;gap:10px;flex-wrap:wrap;padding:2px 0;align-items:center}
+.tk .ag{flex:1 1 200px;color:var(--mute)}
+a{color:var(--sent)}
+#err{display:none;color:#b42318;background:var(--card);border:1px solid #b42318;border-radius:10px;padding:12px;margin-bottom:12px}
+footer{color:var(--mute);font-size:11px;margin:8px 0 24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>OB3 Workbook Outreach</h1>
+    <span class="sub" id="snap"><span class="dot off"></span>Loading</span>
+    <button id="refresh">Refresh</button>
+    <button id="theme">Theme</button>
+  </div>
+  <div id="err"></div>
+
+  <div class="card hero" id="hero">
+    <div><span class="pct" id="pct">0%</span><span class="lbl" id="heroLbl"></span></div>
+    <div class="bar"><i class="s" id="barS" style="width:0"></i><i class="r" id="barR" style="width:0"></i><i class="e" id="barE" style="width:0"></i></div>
+    <div class="legend"><span><b style="background:var(--sent)"></b>Contacted by Gusto</span><span><b style="background:var(--reply)"></b>Replied</span><span><b style="background:var(--es)"></b>ES ticket filed</span><span id="dates"></span></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card"><h2>Agents</h2>
+    <table><thead><tr><th>Agent</th><th class="num">Companies</th><th class="num">Tickets</th><th class="num">Replies sent</th><th class="num">Internal notes</th><th class="num">ES filed</th></tr></thead><tbody id="agents"></tbody></table>
+    <div class="sub" id="noagents" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card"><h2>Companies</h2>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </div>
+
+  <div class="card" id="unm" style="display:none"><h2>OB3 tickets not matched to a company</h2><div id="unmList" class="sub"></div></div>
+  <footer>Contacted means Gusto's OB3 email reached support@bqe.com as a Zendesk ticket for that company. Replied means someone at the company wrote on the ticket (Gusto and BQE agents do not count). ES filed means an ES ticket exists for it. Agents are everyone at BQE who commented on, or was assigned to, the company's tickets. Companies are the active payroll customers in Zendesk. Checked from Zendesk by a scheduled job every 5 minutes. v2.0</footer>
+</div>
+<script>
+(function(){
+var FN='https://qevavlolbygnjynyikru.supabase.co/functions/v1/ob3-outreach-board';
+var KEY=(location.hash.match(/k=([A-Za-z0-9]+)/)||[])[1]||'';
+var DEMO=/demo/.test(location.hash);
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var D=null,filt={st:'all',q:''};
+var pct=function(a,b){return b?Math.round(100*a/b):0};
+var fdt=function(s){if(!s)return '';var d=new Date(s);return d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+var fd=function(s){if(!s)return '';var d=new Date(String(s).slice(0,10)+'T12:00:00');return d.toLocaleDateString([], {month:'short',day:'numeric'})};
+var CAT={chose_workbook:'chose workbook',chose_proportional:'chose proportional',needs_help:'needs help',question:'question',returned:'workbook returned',new:''};
+function theme(){try{var t=localStorage.getItem('ob3-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}}
+theme();
+$('theme').onclick=function(){var d=document.documentElement,cur=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=cur==='dark'?'light':'dark';d.setAttribute('data-theme',n);try{localStorage.setItem('ob3-theme',n)}catch(e){}};
+$('refresh').onclick=load;
+
+function render(){
+  var p=D.progress,c=D.cfg,t=p.companies_total;
+  var cp=pct(p.contacted,t);
+  $('pct').textContent=cp+'%';
+  $('heroLbl').textContent=p.contacted+' of '+t+' companies contacted, '+p.replied+' replied, '+p.es+' with an ES ticket';
+  $('barS').style.width=(t?100*p.contacted/t:0)+'%';
+  $('barR').style.width=(t?100*p.replied/t:0)+'%';
+  $('barE').style.width=(t?100*p.es/t:0)+'%';
+  $('dates').textContent='Gusto emails Dec 4, choice due '+fd(c.choice_due)+', workbooks due '+fd(c.return_due);
+  var k=[['Companies contacted',p.contacted+' / '+t],['Companies replied',p.replied+' / '+t],['Companies with an ES ticket',p.es+' / '+t],['Awaiting a reply',p.awaiting],['Not contacted yet',(t-p.contacted)],['OB3 tickets',p.tickets]];
+  $('kpis').innerHTML=k.map(function(x){return '<div class="kpi"><div class="n">'+esc(x[1])+'</div><div class="t">'+esc(x[0])+'</div></div>'}).join('');
+  $('agents').innerHTML=D.agents.map(function(a){
+    return '<tr><td>'+esc(a.name)+'</td><td class="num">'+a.companies+'</td><td class="num">'+a.tickets+'</td><td class="num">'+a.replies+'</td><td class="num">'+a.notes+'</td><td class="num">'+a.es_filed+'</td></tr>'}).join('');
+  $('noagents').textContent=D.agents.length?'':'No agent has worked on an OB3 ticket yet.';
+  renderFilters();renderList();
+  var um=D.unmatched_tickets||[];
+  $('unm').style.display=um.length?'block':'none';
+  $('unmList').innerHTML=um.map(function(u){return '<div><a href="https://bqe.zendesk.com/agent/tickets/'+u.id+'" target="_blank" rel="noopener">ticket '+u.id+'</a> '+fdt(u.created)+' '+esc(u.subject||'')+'</div>'}).join('');
+  var age=(Date.now()-new Date(c.last_poll||0))/60000;
+  $('snap').innerHTML='<span class="dot '+(c.last_error?'off':(age>12?'stale':''))+'"></span>Zendesk checked '+(c.last_poll?fdt(c.last_poll):'never')+(c.last_error?' (last check had an error)':'');
+}
+function renderFilters(){
+  var st=[['all','All'],['none','Not contacted'],['wait','Awaiting reply'],['replied','Replied'],['es','ES filed']];
+  $('filters').innerHTML=st.map(function(s){return '<button data-st="'+s[0]+'" class="'+(filt.st===s[0]?'on':'')+'">'+s[1]+'</button>'}).join('')+
+    '<input type="search" id="q" placeholder="Search company or agent" value="'+esc(filt.q)+'">';
+  Array.prototype.forEach.call($('filters').querySelectorAll('button'),function(b){b.onclick=function(){filt.st=b.dataset.st;renderFilters();renderList()}});
+  $('q').oninput=function(){filt.q=this.value;renderList();var q=$('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)};
+}
+function agentsOf(c){var m={};c.list.forEach(function(t){(t.agents||[]).forEach(function(a){m[a]=1})});return Object.keys(m)}
+function renderList(){
+  var q=filt.q.toLowerCase();
+  var rows=D.companies.filter(function(c){
+    if(filt.st==='none'&&c.tickets>0)return false;
+    if(filt.st==='wait'&&!(c.tickets>0&&!c.replied))return false;
+    if(filt.st==='replied'&&!c.replied)return false;
+    if(filt.st==='es'&&!(c.es>0))return false;
+    if(q&&c.company.toLowerCase().indexOf(q)<0&&!agentsOf(c).some(function(a){return a.toLowerCase().indexOf(q)>=0}))return false;
+    return true});
+  var open={};Array.prototype.forEach.call($('list').querySelectorAll('details[open]'),function(d){open[d.dataset.c]=1});
+  $('list').innerHTML=rows.length?rows.map(function(c){
+    var chip=c.replied?'<span class="chip ok">replied</span>':c.tickets>0?'<span class="chip sent">contacted '+fdt(c.contacted_at)+'</span>':'<span class="chip no">not contacted</span>';
+    var es=c.es>0?'<span class="chip es">ES filed</span>':'';
+    var ag=agentsOf(c);
+    return '<details class="co" data-c="'+esc(c.company)+'"'+(open[c.company]?' open':'')+'><summary><span class="nm">'+esc(c.company)+'</span>'+chip+es+'<span class="who">'+(ag.length?esc(ag.join(', ')):'')+'</span></summary><div class="tk">'+
+      (c.list.length?c.list.map(function(t){
+        var cat=CAT[t.category]?'<span class="chip '+(t.category==='needs_help'?'help':'sent')+'">'+CAT[t.category]+'</span>':'';
+        var j=t.jira?'<a class="chip es" href="https://bqetrack.atlassian.net/browse/'+esc(t.jira)+'" target="_blank" rel="noopener">'+esc(t.jira)+'</a>':'';
+        var r=t.replies>0?'<span class="chip ok">replied '+fdt(t.last_customer)+'</span>':'<span class="chip no">no reply</span>';
+        return '<div><a href="https://bqe.zendesk.com/agent/tickets/'+t.id+'" target="_blank" rel="noopener">ticket '+t.id+'</a><span class="sub">'+esc(t.status)+' '+fdt(t.created)+'</span>'+r+cat+j+'<span class="ag">'+(t.agents&&t.agents.length?esc(t.agents.join(', ')):'no agent yet')+'</span></div>'}).join(''):'<div class="sub">No Gusto email seen for this company yet.</div>')+
+      '</div></details>'}).join(''):'<div class="sub">No companies match.</div>';
+}
+function demo(){
+  var names=['Alder','Birch','Cedar','Dune','Ember','Fjord','Glade','Harbor','Iris','Juniper','Kestrel','Linden','Maple','Nova','Opal','Pine','Quartz','Ridge','Sable','Tundra','Umber','Vale','Willow','Yarrow'];
+  var ag=['Agent One','Agent Two','Agent Three','Agent Four','Agent Five'];
+  var co=names.map(function(n,i){
+    var contacted=i<17,replied=i<9,es=i===2||i===5||i===8,list=[];
+    if(contacted){var id=760000+i;list.push({id:id,created:'2026-12-04T16:'+(10+i)+':00Z',status:replied?'open':'new',category:replied?(i%3?'chose_workbook':'needs_help'):'new',replies:replied?1:0,last_customer:replied?'2026-12-05T18:0'+(i%9)+':00Z':null,jira:es?'ES-252'+(40+i):null,agents:replied?[ag[i%4],ag[(i+1)%5]]:[]})}
+    return {company:n+' Engineering Group',tickets:contacted?1:0,contacted_at:contacted?'2026-12-04T16:10:00Z':null,replied:replied,es:es?1:0,list:list}});
+  var as=ag.map(function(n,i){return {name:n,companies:8-i,tickets:8-i,replies:12-i*2,notes:5-i,es_filed:i<3?1:0}});
+  D={cfg:{choice_due:'2026-12-11',return_due:'2026-12-16',last_poll:new Date().toISOString(),last_error:null},progress:{companies_total:24,contacted:17,replied:9,es:3,es_tickets:3,awaiting:8,tickets:17,unmatched:0},companies:co,agents:as,unmatched_tickets:[]};
+  render();
+}
+function load(){
+  if(DEMO){demo();return}
+  if(!KEY){showErr('This link is missing its key. Ask for the full link.');return}
+  fetch(FN,{headers:{'x-view-token':KEY}}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(x){
+    if(!x.ok){showErr(x.j.error||'Could not load.');return}
+    $('err').style.display='none';D=x.j;render()}).catch(function(e){showErr('Could not load: '+e)});
+}
+function showErr(m){var e=$('err');e.textContent=m;e.style.display='block'}
+load();
+setInterval(function(){if(!document.hidden&&!DEMO)load()},60000);
+})();
+</script>
+</body>
+</html>
