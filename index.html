@@ -46,6 +46,8 @@ input[type=search]{font:inherit;color:var(--ink);background:var(--card);border:1
 .tk{margin:6px 0 0 18px;font-size:13px}
 .tk div{display:flex;gap:10px;flex-wrap:wrap;padding:2px 0;align-items:center}
 .tk .ag{flex:1 1 200px;color:var(--mute)}
+.how ul{margin:0 0 8px;padding-left:20px}.how li{margin:3px 0}
+code{background:var(--track);border-radius:4px;padding:1px 5px;font-size:13px}
 a{color:var(--sent)}
 #err{display:none;color:#b42318;background:var(--card);border:1px solid #b42318;border-radius:10px;padding:12px;margin-bottom:12px}
 footer{color:var(--mute);font-size:11px;margin:8px 0 24px}
@@ -69,6 +71,16 @@ footer{color:var(--mute);font-size:11px;margin:8px 0 24px}
 
   <div class="kpis" id="kpis"></div>
 
+  <div class="card how"><h2>When a customer replies</h2>
+    <ul>
+      <li>If the reply asks for clarification, answer it on the Zendesk ticket as usual. No escalation is needed.</li>
+      <li>If the customer needs help filing the worksheet, or asks BQE to prefill it with their workweek data, this is an escalation to the development team.</li>
+      <li>To escalate, add an internal note on the Zendesk ticket that contains <code>#create_es#</code>. Within about 5 minutes an ES ticket is created for the Payroll Pod and linked to the Zendesk ticket. It then shows on this board.</li>
+      <li>When the development team returns the filled worksheet, send it back to the customer on the same Zendesk ticket.</li>
+    </ul>
+    <div class="sub">ES tickets are never created automatically from a reply. A reply may only be asking for clarification, so a person decides when to escalate. A "needs help" label on a ticket below is only a guess from the wording of the reply.</div>
+  </div>
+
   <div class="card"><h2>Agents</h2>
     <table><thead><tr><th>Agent</th><th class="num">Companies</th><th class="num">Tickets</th><th class="num">Replies sent</th><th class="num">Internal notes</th><th class="num">ES filed</th></tr></thead><tbody id="agents"></tbody></table>
     <div class="sub" id="noagents" style="margin-top:8px"></div>
@@ -80,7 +92,7 @@ footer{color:var(--mute);font-size:11px;margin:8px 0 24px}
   </div>
 
   <div class="card" id="unm" style="display:none"><h2>OB3 tickets not matched to a company</h2><div id="unmList" class="sub"></div></div>
-  <footer>Contacted means Gusto's OB3 email reached support@bqe.com as a Zendesk ticket for that company. Replied means someone at the company wrote on the ticket (Gusto and BQE agents do not count). ES filed means an ES ticket exists for it. Agents are everyone at BQE who commented on, or was assigned to, the company's tickets. Companies are the active payroll customers in Zendesk. Checked from Zendesk by a scheduled job every 5 minutes. v2.0</footer>
+  <footer>Contacted means Gusto's OB3 email reached support@bqe.com as a Zendesk ticket for that company. Replied means someone at the company wrote on the ticket (Gusto and BQE agents do not count). ES filed means an ES ticket exists for it. Agents are everyone at BQE who commented on, or was assigned to, the company's tickets. Companies are the active payroll customers in Zendesk. Checked from Zendesk by a scheduled job every 5 minutes. v2.1</footer>
 </div>
 <script>
 (function(){
